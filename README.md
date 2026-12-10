@@ -154,10 +154,14 @@ lua tests/run.lua
 luajit tests/run.lua
 ```
 
-Run tests inside a real mpv instance with a local media file:
+Run tests inside a real mpv instance:
 
 ```bash
-VIDEOCLIP_TEST=TRUE mpv --msg-level=all=no,videoclip=warn "/path/to/video.mkv"
+VIDEOCLIP_TEST=TRUE mpv \
+        --msg-level=all=no,videoclip=warn \
+        --no-msg-color --msg-level=statusline=no \
+        --vo=null --ao=null --frames=1 \
+        'av://lavfi:testsrc=duration=2:size=320x240:rate=1'
 ```
 
 ## Custom upload commands
