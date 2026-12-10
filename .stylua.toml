@@ -1,0 +1,12 @@
+syntax = "Lua51"
+column_width = 120
+line_endings = "Unix"
+indent_type = "Spaces"
+indent_width = 4
+quote_style = "AutoPreferDouble"
+collapse_simple_statement = "Input"
+call_parentheses = "Input"
+block_newline_gaps = "Never"
+
+[sort_requires]
+enabled = false
