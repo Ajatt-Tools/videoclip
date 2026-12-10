@@ -5,7 +5,7 @@ License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
 Make default config.
 ]]
 
-local p = require('platform')
+local p = require("platform")
 local this = {}
 
 this.get_default = function()
@@ -20,17 +20,17 @@ this.get_default = function()
         video_quality = 23,
         -- Use the slowest preset that you have patience for.
         -- https://trac.ffmpeg.org/wiki/Encode/H.264
-        preset = 'faster',
-        video_format = 'mp4', -- mp4, vp9, vp8
-        video_bitrate = '1M',
+        preset = "faster",
+        video_format = "mp4", -- mp4, vp9, vp8
+        video_bitrate = "1M",
         video_width = -2,
         video_height = 480,
-        video_fps = 'auto',
+        video_fps = "auto",
         hdr_to_sdr = false,
         use_ffmpeg = false,
         copy_streams = false,
-        audio_format = 'opus', -- aac, opus
-        audio_bitrate = '32k', -- 32k, 64k, 128k, 256k. aac requires higher bitrates.
+        audio_format = "opus", -- aac, opus
+        audio_bitrate = "32k", -- 32k, 64k, 128k, 256k. aac requires higher bitrates.
         font_size = 24,
         osd_align = 7, -- https://aegisub.org/docs/3.2/ASS_Tags/#\an
         osd_outline = 1.5,
@@ -38,18 +38,18 @@ this.get_default = function()
         -- Whether to upload to catbox (permanent) or litterbox (temporary)
         litterbox = true,
         -- Determines expire time of files uploaded to litterbox
-        litterbox_expire = '72h', -- 1h, 12h, 24h, 72h
-        sub_font = 'Noto Sans CJK JP',
+        litterbox_expire = "72h", -- 1h, 12h, 24h, 72h
+        sub_font = "Noto Sans CJK JP",
 
         -- Custom upload command. %f will be replaced with the file path.
         -- Example for 0x0.st: curl -F'file=@%f' https://0x0.st
-        custom_upload_command = '',
+        custom_upload_command = "",
 
         -- Filename format
         -- Available tags: %n = filename, %t = title, %s = start, %e = end, %d = duration,
         --                 %Y = year, %M = months, %D = day, %H = hours (24), %I = hours (12),
         --                 %P = am/pm %N = minutes, %S = seconds
-        filename_template = '%n_%s-%e',
+        filename_template = "%n_%s-%e",
     }
 end
 

@@ -5,19 +5,19 @@ License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
 Various helper functions.
 ]]
 
-local mp = require('mp')
-local utils = require('mp.utils')
+local mp = require("mp")
+local utils = require("mp.utils")
 local this = {}
 local ass_start = mp.get_property_osd("osd-ass-cc/0")
 
 this.unpack = unpack or table.unpack
 
 this.is_empty = function(var)
-    return var == nil or var == '' or (type(var) == 'table' and next(var) == nil)
+    return var == nil or var == "" or (type(var) == "table" and next(var) == nil)
 end
 
 this.is_wayland = function()
-    return os.getenv('WAYLAND_DISPLAY') ~= nil
+    return os.getenv("WAYLAND_DISPLAY") ~= nil
 end
 
 this.is_win = function()
@@ -29,7 +29,7 @@ this.is_mac = function()
 end
 
 this.notify = function(message, level, duration)
-    level = level or 'info'
+    level = level or "info"
     duration = duration or 1
     mp.msg[level](message)
     if level == "error" then
@@ -60,21 +60,21 @@ this.subprocess_async = function(args, on_complete)
         playback_only = false,
         capture_stdout = true,
         capture_stderr = true,
-        args = args
+        args = args,
     }
     return mp.command_native_async(command_table, on_complete)
 end
 
 this.remove_extension = function(filename)
-    return filename:gsub('%.%w+$', '')
+    return filename:gsub("%.%w+$", "")
 end
 
 this.remove_text_in_brackets = function(str)
-    return str:gsub('%b[]', '')
+    return str:gsub("%b[]", "")
 end
 
 this.remove_special_characters = function(str)
-    return str:gsub('[%-_]', ' '):gsub('[%c%p]', ''):gsub('%s+', ' ')
+    return str:gsub("[%-_]", " "):gsub("[%c%p]", ""):gsub("%s+", " ")
 end
 
 this.strip = function(str)
@@ -103,8 +103,8 @@ this.expand_path = function(str)
 end
 
 this.human_readable_time = function(seconds)
-    if type(seconds) ~= 'number' or seconds < 0 then
-        return 'empty'
+    if type(seconds) ~= "number" or seconds < 0 then
+        return "empty"
     end
 
     local parts = {}
@@ -117,7 +117,7 @@ this.human_readable_time = function(seconds)
     local ret = string.format("%02dm%02ds%03dms", parts.m, parts.s, parts.ms)
 
     if parts.h > 0 then
-        ret = string.format('%dh%s', parts.h, ret)
+        ret = string.format("%dh%s", parts.h, ret)
     end
 
     return ret
@@ -212,12 +212,12 @@ this.query_user_home_dir = function()
 end
 
 this.clean_forbidden_characters = function(title)
-    return title:gsub('[<>:"/\\|%?%*]+', '.')
+    return title:gsub('[<>:"/\\|%?%*]+', ".")
 end
 
 this.repr = function(value)
     --- Return a test-friendly string representation of a value.
-    if type(value) == 'table' then
+    if type(value) == "table" then
         return utils.format_json(value)
     else
         return value

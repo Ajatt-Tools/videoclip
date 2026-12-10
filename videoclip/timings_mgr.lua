@@ -6,8 +6,8 @@ Timings class
 ]]
 
 local Timings = {
-    ['start'] = -1,
-    ['end'] = -1,
+    ["start"] = -1,
+    ["end"] = -1,
 }
 
 function Timings:new(o)
@@ -18,12 +18,12 @@ function Timings:new(o)
 end
 
 function Timings:reset()
-    self['start'] = -1
-    self['end'] = -1
+    self["start"] = -1
+    self["end"] = -1
 end
 
 function Timings:validate()
-    return self['start'] >= 0 and self['start'] < self['end']
+    return self["start"] >= 0 and self["start"] < self["end"]
 end
 
 return Timings

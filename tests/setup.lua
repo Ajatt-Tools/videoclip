@@ -1,23 +1,23 @@
 package.path = "videoclip/?.lua;" .. package.path
 
 local mp_properties = {
-    path = '/tmp/input.mkv',
-    filename = 'input.mkv',
-    ['media-title'] = 'input.mkv',
-    aid = '1',
-    mute = 'no',
-    volume = '100',
-    ['ytdl-format'] = '',
-    sid = 'no',
-    ['secondary-sid'] = 'no',
-    ['sub-delay'] = '0',
-    ['sub-visibility'] = 'yes',
-    ['secondary-sub-visibility'] = 'no',
-    ['sub-back-color'] = '#00000000',
-    ['current-tracks/video/ff-index'] = 0,
-    ['current-tracks/audio/ff-index'] = 1,
-    ['current-tracks/audio/codec'] = 'aac',
-    ['track-list'] = {},
+    path = "/tmp/input.mkv",
+    filename = "input.mkv",
+    ["media-title"] = "input.mkv",
+    aid = "1",
+    mute = "no",
+    volume = "100",
+    ["ytdl-format"] = "",
+    sid = "no",
+    ["secondary-sid"] = "no",
+    ["sub-delay"] = "0",
+    ["sub-visibility"] = "yes",
+    ["secondary-sub-visibility"] = "no",
+    ["sub-back-color"] = "#00000000",
+    ["current-tracks/video/ff-index"] = 0,
+    ["current-tracks/audio/ff-index"] = 1,
+    ["current-tracks/audio/codec"] = "aac",
+    ["track-list"] = {},
 }
 
 local function get_property(name, default)
@@ -41,17 +41,17 @@ local function command_native(command)
         return command[2]
     end
     local args = command.args or {}
-    if args[1] == 'mpv' and args[2] == '--version' then
-        return { status = 0, stdout = 'mpv 0.40.0', stderr = '' }
-    elseif args[1] == 'ffmpeg' and args[2] == '-version' then
-        return { status = 0, stdout = 'ffmpeg version n8.1.2', stderr = '' }
+    if args[1] == "mpv" and args[2] == "--version" then
+        return { status = 0, stdout = "mpv 0.40.0", stderr = "" }
+    elseif args[1] == "ffmpeg" and args[2] == "-version" then
+        return { status = 0, stdout = "ffmpeg version n8.1.2", stderr = "" }
     end
-    return { status = 0, stdout = '', stderr = '' }
+    return { status = 0, stdout = "", stderr = "" }
 end
 
 local function command_native_async(_, callback)
     if callback then
-        callback(nil, { status = 0, stdout = '', stderr = '' }, nil)
+        callback(nil, { status = 0, stdout = "", stderr = "" }, nil)
     end
 end
 
@@ -73,17 +73,17 @@ local mp_stub = {
     },
     osd_message = noop,
     get_property_osd = function()
-        return ''
+        return ""
     end,
 }
 
 local function json_escape_string(s)
     local replacements = {
         ['"'] = '\\"',
-        ['\\'] = '\\\\',
-        ['\n'] = '\\n',
-        ['\r'] = '\\r',
-        ['\t'] = '\\t',
+        ["\\"] = "\\\\",
+        ["\n"] = "\\n",
+        ["\r"] = "\\r",
+        ["\t"] = "\\t",
     }
     return '"' .. s:gsub('["\\\n\r\t]', replacements) .. '"'
 end
@@ -169,14 +169,14 @@ local mp_options_stub = {
 local mp_utils_stub = {
     format_json = format_json,
     join_path = function(parent, child)
-        return parent .. '/' .. child
+        return parent .. "/" .. child
     end,
     split_path = function(path)
         local dir, file = path:match("^(.*/)(.*)")
-        return dir or '', file or path
+        return dir or "", file or path
     end,
     file_info = function(path)
-        if path == '/tmp/' then
+        if path == "/tmp/" then
             return { is_dir = true }
         end
         return nil
@@ -184,7 +184,7 @@ local mp_utils_stub = {
 }
 
 -- Register stubs before any videoclip module is required.
-package.loaded['mp'] = mp_stub
-package.loaded['mp.msg'] = mp_msg_stub
-package.loaded['mp.utils'] = mp_utils_stub
-package.loaded['mp.options'] = mp_options_stub
+package.loaded["mp"] = mp_stub
+package.loaded["mp.msg"] = mp_msg_stub
+package.loaded["mp.utils"] = mp_utils_stub
+package.loaded["mp.options"] = mp_options_stub

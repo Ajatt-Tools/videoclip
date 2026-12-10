@@ -5,15 +5,15 @@ License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
 Read/save config file.
 ]]
 
-local mp = require('mp')
-local mpopt = require('mp.options')
+local mp = require("mp")
+local mpopt = require("mp.options")
 local defaults = require("config.defaults")
-local h = require('helpers')
-local msg = require('mp.msg')
-local utils = require('mp.utils')
+local h = require("helpers")
+local msg = require("mp.msg")
+local utils = require("mp.utils")
 
 local this = {}
-local NAME = 'videoclip'
+local NAME = "videoclip"
 this.FALLBACK_VIDEO_FPS = 30
 
 local allowed_presets = {
@@ -34,8 +34,8 @@ local function lua_to_mpv(config_value)
     ---    true → "yes"
     ---    false → "no"
     ---    "32k" → "32k"
-    if type(config_value) == 'boolean' then
-        return config_value and 'yes' or 'no'
+    if type(config_value) == "boolean" then
+        return config_value and "yes" or "no"
     else
         return config_value
     end
@@ -52,7 +52,7 @@ local function normalize_video_fps(video_fps)
     ---    "23.976" → 23
     ---    "abc" → 30 (fallback)
     ---    "0" → 30 (fallback)
-    if video_fps == 'auto' then
+    if video_fps == "auto" then
         return video_fps
     end
 
@@ -87,13 +87,13 @@ function this.save_config_file(config)
         audio_codec = true,
     }
     local mpv_dirpath = string.gsub(mp.get_script_directory(), "scripts[\\/][^\\/]+", "")
-    local config_filepath = utils.join_path(utils.join_path(mpv_dirpath, "script-opts"), string.format('%s.conf', NAME))
-    local handle = io.open(config_filepath, 'w')
+    local config_filepath = utils.join_path(utils.join_path(mpv_dirpath, "script-opts"), string.format("%s.conf", NAME))
+    local handle = io.open(config_filepath, "w")
     if handle ~= nil then
         handle:write(string.format("# Written by %s on %s.\n", NAME, os.date()))
         for key, value in pairs(config) do
             if ignore_list[key] == nil then -- not ignored
-                handle:write(string.format('%s=%s\n', key, lua_to_mpv(value)))
+                handle:write(string.format("%s=%s\n", key, lua_to_mpv(value)))
             end
         end
         handle:close()
@@ -110,39 +110,39 @@ function this.set_encoding_settings(config)
     ---    video_format="vp9" → video_codec="libvpx-vp9", video_extension=".webm"
     ---    audio_format="aac" → audio_codec="aac", audio_extension=".aac"
     ---    audio_format="opus" → audio_codec="libopus", audio_extension=".opus"
-    if config.video_format == 'mp4' then
-        config.video_codec = 'libx264'
-        config.video_extension = '.mp4'
-    elseif config.video_format == 'vp9' then
-        config.video_codec = 'libvpx-vp9'
-        config.video_extension = '.webm'
+    if config.video_format == "mp4" then
+        config.video_codec = "libx264"
+        config.video_extension = ".mp4"
+    elseif config.video_format == "vp9" then
+        config.video_codec = "libvpx-vp9"
+        config.video_extension = ".webm"
     else
-        config.video_codec = 'libvpx'
-        config.video_extension = '.webm'
+        config.video_codec = "libvpx"
+        config.video_extension = ".webm"
     end
 
-    if config.audio_format == 'aac' then
-        config.audio_codec = 'aac'
-        config.audio_extension = '.aac'
+    if config.audio_format == "aac" then
+        config.audio_codec = "aac"
+        config.audio_extension = ".aac"
     else
-        config.audio_codec = 'libopus'
-        config.audio_extension = '.opus'
+        config.audio_codec = "libopus"
+        config.audio_extension = ".opus"
     end
 end
 
 function this.validate_config(config)
     --- Normalize invalid config values in place, then derive encoding settings.
     --- Runs before encoder argument construction so encoders never see bad input.
-    if not tostring(config.audio_bitrate):match('^%d+[kK]$') then
-        config.audio_bitrate = (tonumber(config.audio_bitrate) or 32) .. 'k'
+    if not tostring(config.audio_bitrate):match("^%d+[kK]$") then
+        config.audio_bitrate = (tonumber(config.audio_bitrate) or 32) .. "k"
     end
 
-    if not tostring(config.video_bitrate):match('^%d+[kKmM]$') then
-        config.video_bitrate = '1M'
+    if not tostring(config.video_bitrate):match("^%d+[kKmM]$") then
+        config.video_bitrate = "1M"
     end
 
     if not allowed_presets[config.preset] then
-        config.preset = 'faster'
+        config.preset = "faster"
     end
 
     config.video_fps = normalize_video_fps(config.video_fps)

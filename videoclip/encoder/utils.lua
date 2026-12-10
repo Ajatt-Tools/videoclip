@@ -5,9 +5,9 @@ License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
 Encoder utilities shared between the mpv and ffmpeg backends.
 ]]
 
-local mp = require('mp')
-local h = require('helpers')
-local utils = require('mp.utils')
+local mp = require("mp")
+local h = require("helpers")
+local utils = require("mp.utils")
 
 local this = {}
 
@@ -25,7 +25,7 @@ end
 ---    "file.txt#section" → "file.txt"
 ---    "file.txt?x=1#section" → "file.txt"
 function this.strip_url_suffix(src_path)
-    return (src_path or ''):gsub('[?#].*$', '')
+    return (src_path or ""):gsub("[?#].*$", "")
 end
 
 --- Extract the file extension from a source path after stripping URL suffixes.
@@ -36,7 +36,7 @@ end
 ---    "file.txt?x=1#section" → ".txt"
 function this.source_extension(src_path, default_ext)
     local cleaned = this.strip_url_suffix(src_path)
-    local ext = cleaned:match('%.(%w+)$')
+    local ext = cleaned:match("%.(%w+)$")
     if ext and #ext > 0 and #ext <= 5 then
         return "." .. string.lower(ext)
     end
@@ -75,23 +75,23 @@ end
 ---    "opus" → ".opus"
 ---    "unknown" → ".mka"
 function this.audio_codec_to_extension(codec)
-    codec = (codec or ''):lower()
-    if codec == 'aac' then
-        return '.m4a'
-    elseif codec == 'opus' then
-        return '.opus'
-    elseif codec == 'mp3' then
-        return '.mp3'
-    elseif codec == 'vorbis' then
-        return '.ogg'
-    elseif codec == 'ac3' then
-        return '.ac3'
-    elseif codec == 'eac3' then
-        return '.eac3'
-    elseif codec == 'flac' then
-        return '.flac'
+    codec = (codec or ""):lower()
+    if codec == "aac" then
+        return ".m4a"
+    elseif codec == "opus" then
+        return ".opus"
+    elseif codec == "mp3" then
+        return ".mp3"
+    elseif codec == "vorbis" then
+        return ".ogg"
+    elseif codec == "ac3" then
+        return ".ac3"
+    elseif codec == "eac3" then
+        return ".eac3"
+    elseif codec == "flac" then
+        return ".flac"
     end
-    return '.mka'
+    return ".mka"
 end
 
 --- Convert a subprocess result to combined stdout and stderr text on success.
@@ -115,11 +115,11 @@ end
 ---    video_filter_chain({ video_width = -2, video_height = 480, video_fps = 60 })
 ---      → { "scale=-2:480", "fps=60", "format=yuv420p" }
 function this.video_filter_chain(config)
-    local filters = { table.concat { 'scale=', config.video_width, ':', config.video_height } }
-    if config.video_fps ~= 'auto' then
-        table.insert(filters, table.concat { 'fps=', config.video_fps })
+    local filters = { table.concat { "scale=", config.video_width, ":", config.video_height } }
+    if config.video_fps ~= "auto" then
+        table.insert(filters, table.concat { "fps=", config.video_fps })
     end
-    table.insert(filters, 'format=yuv420p')
+    table.insert(filters, "format=yuv420p")
     return filters
 end
 
@@ -140,9 +140,9 @@ function this.expand_filename_template(template, filename, title, timings, date)
     local substitutions = {
         n = h.truncate_utf8_bytes(filename, 200),
         t = h.truncate_utf8_bytes(title, 200),
-        s = h.human_readable_time(timings['start']),
-        e = h.human_readable_time(timings['end']),
-        d = h.human_readable_time(timings['end'] - timings['start']),
+        s = h.human_readable_time(timings["start"]),
+        e = h.human_readable_time(timings["end"]),
+        d = h.human_readable_time(timings["end"] - timings["start"]),
         Y = tostring(date.year),
         M = h.two_digit(date.month),
         D = h.two_digit(date.day),

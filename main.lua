@@ -1,8 +1,8 @@
 -- For compatibility, allow running videoclip
 -- by placing the project folder in mpv's scripts directory (e.g. ~/.config/mpv/scripts).
 
-local mp = require('mp')
-local utils = require('mp.utils')
+local mp = require("mp")
+local utils = require("mp.utils")
 local src_root = utils.join_path(mp.get_script_directory(), "videoclip")
 
 -- Add src subfolder to Lua search path

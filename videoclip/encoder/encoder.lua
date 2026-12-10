@@ -5,12 +5,12 @@ License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
 Encoder facade that routes clip creation to mpv or ffmpeg backends.
 ]]
 
-local mp = require('mp')
-local utils = require('mp.utils')
-local h = require('helpers')
-local mpv_encoder = require('encoder.mpv')
-local ffmpeg_encoder = require('encoder.ffmpeg')
-local eutils = require('encoder.utils')
+local mp = require("mp")
+local utils = require("mp.utils")
+local h = require("helpers")
+local mpv_encoder = require("encoder.mpv")
+local ffmpeg_encoder = require("encoder.ffmpeg")
+local eutils = require("encoder.utils")
 
 local function handle_clip_result(output_file_path, on_complete, ret, err)
     --- Notify the user about encoder completion and run the success callback.
@@ -79,7 +79,7 @@ local function make_encoder()
     local function mk_output_args(backend, clip_type)
         --- Build the output path and encoder arguments for the given clip type.
         local clip_filename_noext = construct_output_filename_noext()
-        if clip_type == 'video' then
+        if clip_type == "video" then
             local output_path = backend.mk_out_path_video(clip_filename_noext)
             return output_path, backend.mkargs_video(output_path)
         else
