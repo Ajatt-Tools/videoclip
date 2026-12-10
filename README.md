@@ -121,8 +121,10 @@ in the preferences dialog and dropping the files there.
 |-- other_addon_2
 `-- videoclip
     |-- main.lua
-    |-- ...
-    `-- videoclip.lua
+    |-- config/
+    |-- encoder/
+    |-- tests/
+    `-- ...
 ```
 
 </details>
