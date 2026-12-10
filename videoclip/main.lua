@@ -216,7 +216,7 @@ function main_menu:update()
     osd:submenu("Create clip "):italics("(+shift to force fullHD preset)"):newline()
     osd:tab():item("c: "):append("video clip"):newline()
     osd:tab():item("a: "):append("audio clip"):newline()
-    osd:tab():item("x: "):append("video clip to " .. fmt_upload_dest()):newline()
+    osd:tab():item("x: "):append("video clip to " .. uploader.fmt_upload_dest()):newline()
 
     osd:submenu("Options "):newline()
     osd:tab():item("p: "):append("Open preferences"):newline()
