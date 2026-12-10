@@ -12,6 +12,7 @@ local h = require("helpers")
 local make_encoder = require("encoder.encoder")
 local Timings = require("timings_mgr")
 local cfg_mgr = require("config.config")
+local make_uploader = require("uploader")
 
 ------------------------------------------------------------
 -- System-dependent variables
@@ -22,6 +23,7 @@ local config
 local encoder
 local main_menu
 local pref_menu
+local uploader = make_uploader.new()
 
 ------------------------------------------------------------
 -- Utility functions
@@ -36,93 +38,6 @@ local function force_resolution(width, height, clip_fn, ...)
     clip_fn(...)
     config.video_width = cached_prefs.video_width
     config.video_height = cached_prefs.video_height
-end
-
-local function upload_to_catbox(outfile)
-    local endpoint = config.litterbox and "https://litterbox.catbox.moe/resources/internals/api.php"
-        or "https://catbox.moe/user/api.php"
-    h.notify("Uploading to " .. (config.litterbox and "litterbox.catbox.moe..." or "catbox.moe..."), "info", 9999)
-
-    -- This uses cURL to send a request to the cat-/litterbox API.
-    -- cURL is included on Windows 10 and up, most Linux distributions and macOS.
-
-    local r = h.subprocess({ -- This is technically blocking, but I don't think it has any real consequences ..?
-        p.curl_exe,
-        "-s",
-        "-F",
-        "reqtype=fileupload",
-        "-F",
-        "time=" .. config["litterbox_expire"],
-        "-F",
-        'fileToUpload=@"' .. outfile .. '"',
-        endpoint,
-    })
-
-    -- Exit codes in the range [0, 99] are returned by cURL itself.
-    -- Any other exit code means the shell failed to execute cURL.
-    if r.status < 0 or r.status > 99 then
-        h.notify_error("Error: Failed to upload. Make sure cURL is installed and in your PATH.", "error", 3)
-        return
-    elseif r.status ~= 0 then
-        h.notify_error(
-            "Error: Failed to upload to " .. (config.litterbox and "litterbox.catbox.moe" or "catbox.moe"),
-            "error",
-            2
-        )
-        return
-    end
-
-    mp.msg.info("Catbox URL: " .. r.stdout)
-    -- Copy to clipboard
-    p.copy_or_open_url(r.stdout)
-end
-
-local function upload_to_custom(outfile)
-    h.notify("Upload to custom destination", "info", 9999)
-
-    local raw_args = h.parse_command_args(config.custom_upload_command)
-    local exec_args = {}
-
-    for _, arg in ipairs(raw_args) do
-        local clean_arg = arg:gsub("%%f", function()
-            return outfile
-        end)
-        table.insert(exec_args, clean_arg)
-    end
-
-    local r = h.subprocess(exec_args)
-
-    if r.status ~= 0 then
-        h.notify_error("Error: Upload failed with exit code " .. r.status, "error", 2)
-        mp.msg.error("Upload stderr: " .. (r.stderr or ""))
-        return
-    end
-
-    -- Assumes the command outputs the URL to stdout
-    mp.msg.info("Upload URL: " .. r.stdout)
-    local url = h.strip(r.stdout)
-    p.copy_or_open_url(url)
-end
-
-local function upload_video(outfile)
-    if config.custom_upload_command ~= "" then
-        upload_to_custom(outfile)
-    else
-        upload_to_catbox(outfile)
-    end
-end
-
-local function fmt_upload_dest()
-    local upload_dest
-    if config.custom_upload_command ~= "" then
-        upload_dest = "custom upload"
-    elseif config.litterbox then
-        upload_dest = "litterbox.catbox.moe (" .. config.litterbox_expire .. ")"
-    else
-        upload_dest = "catbox.moe"
-    end
-
-    return upload_dest
 end
 
 ------------------------------------------------------------
@@ -230,13 +145,13 @@ main_menu.keybindings = {
     {
         key = "x",
         fn = function()
-            main_menu:create_clip("video", upload_video)
+            main_menu:create_clip("video", uploader.upload_video)
         end,
     },
     {
         key = "X",
         fn = function()
-            force_resolution(1920, -2, main_menu.create_clip, main_menu, "video", upload_video)
+            force_resolution(1920, -2, main_menu.create_clip, main_menu, "video", uploader.upload_video)
         end,
     },
     {
@@ -624,6 +539,7 @@ local main = (function()
 
         encoder = make_encoder.new()
         encoder.init(config, main_menu.timings)
+        uploader.init(config)
         mp.add_key_binding("c", "videoclip-menu-open", main_menu.open)
         mp.msg.warn("Press 'c' to open the videoclip menu.")
     end
