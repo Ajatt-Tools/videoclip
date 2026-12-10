@@ -128,4 +128,36 @@ function this.mk_out_path(clip_filename_noext, output_folder_path, file_extensio
     return utils.join_path(h.expand_path(output_folder_path), clip_filename_noext .. file_extension)
 end
 
+--- Expand a filename template by substituting the available tags.
+--- Available tags: %n = filename, %t = title, %s = start, %e = end, %d = duration,
+---                 %Y = year, %M = month, %D = day, %H = hours (24), %I = hours (12),
+---                 %P = am/pm, %N = minutes, %S = seconds.
+--- Examples:
+---    expand_filename_template('%n_%s-%e', 'video', 'video', {start=0, ['end']=1}, os.date('*t'))
+function this.expand_filename_template(template, filename, title, timings, date)
+    local twelve = h.twelve_hour(date.hour)
+    -- Expand tags in one pass so tag-like text inside substituted values stays literal.
+    local substitutions = {
+        n = h.truncate_utf8_bytes(filename, 200),
+        t = h.truncate_utf8_bytes(title, 200),
+        s = h.human_readable_time(timings['start']),
+        e = h.human_readable_time(timings['end']),
+        d = h.human_readable_time(timings['end'] - timings['start']),
+        Y = tostring(date.year),
+        M = h.two_digit(date.month),
+        D = h.two_digit(date.day),
+        H = h.two_digit(date.hour),
+        I = h.two_digit(twelve.hour),
+        P = tostring(twelve.sign),
+        N = h.two_digit(date.min),
+        S = h.two_digit(date.sec),
+    }
+    return (template:gsub("%%(.)", substitutions))
+end
+
+function this.clip_result_failed(ret)
+    --- Return true when the encoder process did not produce a successful result.
+    return ret == nil or ret.status ~= 0 or string.match(ret.stdout or "", "could not open") ~= nil
+end
+
 return this

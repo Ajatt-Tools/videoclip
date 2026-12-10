@@ -502,7 +502,7 @@ local function run_tests()
     require('tests.test_encoder_utils').run_tests()
     require('tests.test_mpv_encoder').run_tests()
     require('tests.test_ffmpeg_encoder').run_tests()
-    make_encoder.run_tests()
+    require('tests.test_encoder').run_tests()
 end
 
 local function pcall_tests()

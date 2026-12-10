@@ -10,39 +10,7 @@ local utils = require('mp.utils')
 local h = require('helpers')
 local mpv_encoder = require('encoder.mpv')
 local ffmpeg_encoder = require('encoder.ffmpeg')
-local fixtures = require('test_fixtures') -- loaded so videoclip tests can run inside real mpv.
-
---- Expand a filename template by substituting the available tags.
---- Available tags: %n = filename, %t = title, %s = start, %e = end, %d = duration,
----                 %Y = year, %M = month, %D = day, %H = hours (24), %I = hours (12),
----                 %P = am/pm, %N = minutes, %S = seconds.
---- Examples:
----    expand_filename_template('%n_%s-%e', 'video', 'video', {start=0, ['end']=1}, os.date('*t'))
-local function expand_filename_template(template, filename, title, timings, date)
-    local twelve = h.twelve_hour(date.hour)
-    -- Expand tags in one pass so tag-like text inside substituted values stays literal.
-    local substitutions = {
-        n = h.truncate_utf8_bytes(filename, 200),
-        t = h.truncate_utf8_bytes(title, 200),
-        s = h.human_readable_time(timings['start']),
-        e = h.human_readable_time(timings['end']),
-        d = h.human_readable_time(timings['end'] - timings['start']),
-        Y = tostring(date.year),
-        M = h.two_digit(date.month),
-        D = h.two_digit(date.day),
-        H = h.two_digit(date.hour),
-        I = h.two_digit(twelve.hour),
-        P = tostring(twelve.sign),
-        N = h.two_digit(date.min),
-        S = h.two_digit(date.sec),
-    }
-    return (template:gsub("%%(.)", substitutions))
-end
-
-local function clip_result_failed(ret)
-    --- Return true when the encoder process did not produce a successful result.
-    return ret == nil or ret.status ~= 0 or string.match(ret.stdout or "", "could not open") ~= nil
-end
+local eutils = require('encoder.utils')
 
 local function handle_clip_result(output_file_path, on_complete, ret, err)
     --- Notify the user about encoder completion and run the success callback.
@@ -51,7 +19,7 @@ local function handle_clip_result(output_file_path, on_complete, ret, err)
         mp.msg.error("Clip subprocess failed: " .. (err or "unknown error"))
         return
     end
-    if clip_result_failed(ret) then
+    if eutils.clip_result_failed(ret) then
         h.notify_error(string.format("Error: couldn't create clip %s.", output_file_path), "error", 5)
     else
         h.notify(string.format("Clip saved to %s.", output_file_path), "info", 2)
@@ -100,7 +68,7 @@ local function make_encoder()
             title = h.clean_forbidden_characters(title)
         end
 
-        return expand_filename_template(this.config.filename_template, filename, title, this.timings, date)
+        return eutils.expand_filename_template(this.config.filename_template, filename, title, this.timings, date)
     end
 
     local function uses_ffmpeg()
@@ -196,41 +164,6 @@ local function make_encoder()
     return pub
 end
 
-local function run_tests()
-    --- Run tests for filename template expansion and backend routing.
-    local fixed_date = { year = 2024, month = 3, day = 5, hour = 14, min = 7, sec = 9 }
-    local timings = { ['start'] = 1.5, ['end'] = 4.25 }
-
-    h.assert_equals(expand_filename_template('%n_%s-%e', 'video', 'video', timings, fixed_date), 'video_00m01s500ms-00m04s250ms')
-    h.assert_equals(expand_filename_template('%d', 'video', 'video', timings, fixed_date), '00m02s750ms')
-    h.assert_equals(expand_filename_template('%Y-%M-%D_%H-%I-%P-%N-%S', 'v', 't', timings, fixed_date), '2024-03-05_14-02-pm-07-09')
-    h.assert_equals(expand_filename_template('clip_%t', 'file', 'My Title', timings, fixed_date), 'clip_My Title')
-    h.assert_equals(expand_filename_template('%n_%t', '50% off', '100% Complete', timings, fixed_date), '50% off_100% Complete')
-    h.assert_equals(expand_filename_template('%n', '100%d clip', 'title', timings, fixed_date), '100%d clip')
-    h.assert_equals(expand_filename_template('%t', 'file', '100%d title', timings, fixed_date), '100%d title')
-    h.assert_equals(expand_filename_template('%x_%%', 'file', 'title', timings, fixed_date), '%x_%%')
-
-    local test_encoder = make_encoder()
-
-    -- Backend routing depends only on config flags, so executable checks are skipped.
-    local no_alive_checks = { check_alive = false }
-
-    test_encoder.init(fixtures.make_config({ use_ffmpeg = false, copy_streams = false }), fixtures.make_timings(), no_alive_checks)
-    h.assert_equals(test_encoder.active_backend().name, mpv_encoder.name)
-
-    test_encoder.init(fixtures.make_config({ use_ffmpeg = true, copy_streams = false }), fixtures.make_timings(), no_alive_checks)
-    h.assert_equals(test_encoder.active_backend().name, ffmpeg_encoder.name)
-
-    test_encoder.init(fixtures.make_config({ use_ffmpeg = false, copy_streams = true }), fixtures.make_timings(), no_alive_checks)
-    h.assert_equals(test_encoder.active_backend().name, ffmpeg_encoder.name)
-
-    h.assert_equals(clip_result_failed(nil), true)
-    h.assert_equals(clip_result_failed({ status = 1, stdout = '', stderr = 'error' }), true)
-    h.assert_equals(clip_result_failed({ status = 0, stdout = 'could not open file', stderr = '' }), true)
-    h.assert_equals(clip_result_failed({ status = 0, stdout = '', stderr = '' }), false)
-end
-
 return {
     new = make_encoder,
-    run_tests = run_tests,
 }
