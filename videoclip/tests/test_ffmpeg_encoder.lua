@@ -10,7 +10,7 @@ local eutils = require('encoder.utils')
 local this = {}
 local mp = require('mp')
 local exec = require('encoder.executables')
-local fixtures = require('test_fixtures') -- loaded so videoclip tests can run inside real mpv.
+local fixtures = require('tests.fixtures')
 local ffmpeg_encoder = require('encoder.ffmpeg')
 
 local VIDEO_OUTPUT_ARGS = { '-sn', '-dn', '-map_metadata', '-1', '-map_chapters', '-1' }

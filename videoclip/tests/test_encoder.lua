@@ -7,7 +7,7 @@ mpv encoder backend tests.
 
 local h = require('helpers')
 local this = {}
-local fixtures = require('test_fixtures') -- loaded so videoclip tests can run inside real mpv.
+local fixtures = require('tests.fixtures')
 local mpv_encoder = require('encoder.mpv')
 local make_encoder = require('encoder.encoder')
 local ffmpeg_encoder = require('encoder.ffmpeg')

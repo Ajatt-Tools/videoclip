@@ -37,6 +37,9 @@ local function set_property(name, value)
 end
 
 local function command_native(command)
+    if command[1] == "expand-path" then
+        return command[2]
+    end
     local args = command.args or {}
     if args[1] == 'mpv' and args[2] == '--version' then
         return { status = 0, stdout = 'mpv 0.40.0', stderr = '' }
@@ -185,31 +188,3 @@ package.loaded['mp'] = mp_stub
 package.loaded['mp.msg'] = mp_msg_stub
 package.loaded['mp.utils'] = mp_utils_stub
 package.loaded['mp.options'] = mp_options_stub
-
-local fixtures = require('test_fixtures')
-
-local h = require('helpers')
-
-h.subprocess = function(args)
-    if args[1] == 'mpv' and args[2] == '--version' then
-        return { status = 0, stdout = 'mpv 0.40.0', stderr = '' }
-    elseif args[1] == 'ffmpeg' and args[2] == '-version' then
-        return { status = 0, stdout = 'ffmpeg version n8.1.2', stderr = '' }
-    end
-    return { status = 0, stdout = '', stderr = '' }
-end
-
-h.subprocess_async = function(_, callback)
-    if callback == nil then
-        return
-    end
-    callback(nil, { status = 0, stdout = '', stderr = '' }, nil)
-end
-
-h.expand_path = function(path)
-    return path
-end
-
-h.assert_equals(mp_utils_stub.format_json({ a = 1 }), '{"a":1}')
-
-return fixtures

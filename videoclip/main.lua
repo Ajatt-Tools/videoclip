@@ -496,13 +496,9 @@ end
 ------------------------------------------------------------
 -- Tests
 
+--- Load the packaged suites only when the player starts in test mode.
 local function run_tests()
-    require('tests.test_helpers').run_tests()
-    require('tests.test_config').run_tests()
-    require('tests.test_encoder_utils').run_tests()
-    require('tests.test_mpv_encoder').run_tests()
-    require('tests.test_ffmpeg_encoder').run_tests()
-    require('tests.test_encoder').run_tests()
+    require("tests.suites").new().run_tests()
 end
 
 local function pcall_tests()
