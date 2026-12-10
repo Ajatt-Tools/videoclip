@@ -497,7 +497,7 @@ end
 -- Tests
 
 local function run_tests()
-    h.run_tests()
+    require('tests.test_helpers').run_tests()
     cfg_mgr.run_tests()
     require('tests.test_encoder_utils').run_tests()
     require('tests.test_mpv_encoder').run_tests()
