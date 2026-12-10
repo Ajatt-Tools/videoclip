@@ -498,7 +498,7 @@ end
 
 local function run_tests()
     require('tests.test_helpers').run_tests()
-    cfg_mgr.run_tests()
+    require('tests.test_config').run_tests()
     require('tests.test_encoder_utils').run_tests()
     require('tests.test_mpv_encoder').run_tests()
     require('tests.test_ffmpeg_encoder').run_tests()

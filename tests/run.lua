@@ -1,7 +1,7 @@
 require('tests.setup')
 
 local test_helpers = require('tests.test_helpers')
-local cfg_mgr = require('config.config')
+local test_cfg_mgr = require('tests.test_config')
 local test_eutils = require('tests.test_encoder_utils')
 local test_mpv_encoder = require('tests.test_mpv_encoder')
 local test_ffmpeg_encoder = require('tests.test_ffmpeg_encoder')
@@ -12,7 +12,7 @@ test_helpers.run_tests()
 print("helpers tests passed.")
 
 print("Running config tests...")
-cfg_mgr.run_tests()
+test_cfg_mgr.run_tests()
 print("config tests passed.")
 
 print("Running encoder utility tests...")
