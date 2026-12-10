@@ -66,6 +66,34 @@ To install to a different mpv config directory, set `PREFIX`:
 make PREFIX="$HOME/.config/mpv" install
 ```
 
+### Development installation
+
+Installing videoclip in development mode allows contributors to easily test their changes.
+With this setup, changes to Lua files take effect when mpv restarts.
+
+Clone the repository, then create a symlink from the `videoclip` directory to the mpv config directory.
+
+Commands for GNU/Linux:
+
+```bash
+git clone 'https://github.com/Ajatt-Tools/videoclip.git'
+mkdir -p ~/.config/mpv/scripts/
+cd videoclip
+bash scripts/symlink.sh
+```
+
+Set `MPV_CONFIG_DIR` to select a different configuration directory.
+If the checkout is already installed, the script leaves it in place.
+It replaces an old symlink or moves a different installation to the trash.
+
+To update an existing installation, use `git` in the project folder:
+
+```bash
+git pull
+```
+
+Alternatively, [clone directly into mpv's scripts directory](#using-git).
+
 ### Manually
 
 1) Download
@@ -145,23 +173,40 @@ If a video has visible subtitles, they will be embedded automatically.
 Toggle them off in mpv if you don't want any subtitles to be visible.
 The default key binding is `v`.
 
-## Running tests
+## Contributing
 
-Run tests without mpv or a media file:
+Install the project in [development mode](#development-installation) to easily test your changes.
+
+### Lua formatting
+
+Install [StyLua](https://github.com/JohnnyMorganz/StyLua)
+from Arch Linux's [official repositories](https://archlinux.org/packages/?name=stylua):
+
+```bash
+sudo pacman -S stylua
+```
+
+Before committing, run `make format` to format code.
+Use `make format-check` to check without modifying files.
+
+### Running tests
+
+From the repository root, run:
+
+```bash
+make test
+```
+
+This uses GNU Make and Bash to run the suites under Lua, LuaJIT, and headless mpv.
+The runner links this checkout into a temporary mpv config directory, so no development installation is needed.
+The mpv run must report `[videoclip] TESTS PASSED` and exit successfully.
+The test input is generated with two audio tracks. No local media file is needed.
+
+To run just the standalone tests:
 
 ```bash
 lua tests/run.lua
 luajit tests/run.lua
-```
-
-Run tests inside a real mpv instance:
-
-```bash
-VIDEOCLIP_TEST=TRUE mpv \
-        --msg-level=all=no,videoclip=warn \
-        --no-msg-color --msg-level=statusline=no \
-        --vo=null --ao=null --frames=1 \
-        'av://lavfi:testsrc=duration=2:size=320x240:rate=1'
 ```
 
 ## Custom upload commands
