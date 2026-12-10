@@ -11,9 +11,18 @@ ZIP         := $(RELEASE_DIR)/$(PROJECT)_$(VERSION).zip
 EXAMPLE_CONFIG      := $(PROJECT)/config/default_config.conf
 EXAMPLE_CONFIG_COPY := $(RELEASE_DIR)/$(PACKAGE).conf
 
-.PHONY: all install uninstall clean
+.PHONY: all install uninstall clean format format-check test
 
 all: $(ZIP) $(EXAMPLE_CONFIG_COPY)
+
+format:
+	bash scripts/format.sh
+
+format-check:
+	bash scripts/format.sh --check
+
+test:
+	bash scripts/run_tests.sh
 
 $(RELEASE_DIR):
 	mkdir -p "$@"
