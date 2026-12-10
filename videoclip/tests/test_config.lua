@@ -2,7 +2,7 @@
 Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
 License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
 
-mpv encoder backend tests.
+Configuration validation and encoding settings tests.
 ]]
 
 local h = require("helpers")

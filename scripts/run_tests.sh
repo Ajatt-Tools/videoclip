@@ -18,6 +18,11 @@ check_mpv_test_output() {
     # A Lua startup error can leave mpv playing until EOF with exit status 0.
     awk '
         { print }
+        $0 == "[videoclip] RUNNING TESTS" { started = 1 }
+        !started && $0 == "[videoclip] Read config file: videoclip.conf" {
+            print "Test startup read playback settings before running the suites." > "/dev/stderr"
+            exit 1
+        }
         $0 == "[videoclip] TESTS PASSED" { passed = 1 }
         END {
             if (!passed) {

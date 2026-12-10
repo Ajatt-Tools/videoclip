@@ -18,8 +18,8 @@ local cfg_mgr = require("config.config")
 
 -- Options can be changed in the config file.
 -- Config path: ~/.config/mpv/script-opts/videoclip.conf
-local config = cfg_mgr.read_config_file()
-local encoder = make_encoder.new()
+local config
+local encoder
 local main_menu
 local pref_menu
 
@@ -414,7 +414,6 @@ pref_menu.keybindings = {
 }
 
 pref_menu.resolutions = {
-    { w = config.video_width, h = config.video_height },
     { w = -2, h = -2 },
     { w = -2, h = 240 },
     { w = -2, h = 360 },
@@ -426,7 +425,6 @@ pref_menu.resolutions = {
     selected = 1,
 }
 pref_menu.audio_bitrates = {
-    config.audio_bitrate,
     "32k",
     "64k",
     "128k",
@@ -436,7 +434,6 @@ pref_menu.audio_bitrates = {
     selected = 1,
 }
 pref_menu.video_bitrates = {
-    config.video_bitrate,
     "500k",
     "1M",
     "2M",
@@ -614,6 +611,23 @@ end
 
 local main = (function()
     local main_executed = false
+
+    --- Load user settings and enable the clip menu on the first normal file load.
+    local function initialize_live_services()
+        config = cfg_mgr.read_config_file()
+        cfg_mgr.validate_config(config)
+
+        -- Keep the configured values first so cycling through presets can return to them.
+        table.insert(pref_menu.resolutions, 1, { w = config.video_width, h = config.video_height })
+        table.insert(pref_menu.audio_bitrates, 1, config.audio_bitrate)
+        table.insert(pref_menu.video_bitrates, 1, config.video_bitrate)
+
+        encoder = make_encoder.new()
+        encoder.init(config, main_menu.timings)
+        mp.add_key_binding("c", "videoclip-menu-open", main_menu.open)
+        mp.msg.warn("Press 'c' to open the videoclip menu.")
+    end
+
     return function()
         if main_executed then
             main_menu.timings:reset()
@@ -622,15 +636,12 @@ local main = (function()
             main_executed = true
         end
 
-        -- Requesting quit doesn't stop this callback. Skip normal playback setup in test mode.
+        -- Requesting quit doesn't stop this callback. Skip live services in test mode.
         if os.getenv("VIDEOCLIP_TEST") == "TRUE" then
             pcall_tests()
             return
         end
-        cfg_mgr.validate_config(config)
-        encoder.init(config, main_menu.timings)
-        mp.add_key_binding("c", "videoclip-menu-open", main_menu.open)
-        mp.msg.warn("Press 'c' to open the videoclip menu.")
+        initialize_live_services()
     end
 end)()
 

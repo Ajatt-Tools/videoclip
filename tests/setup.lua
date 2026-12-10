@@ -69,17 +69,11 @@ local function noop()
 end
 
 local mp_stub = {
-    _videoclip_test_stub = true,
     get_property = get_property,
     get_property_native = get_property_native,
     set_property = set_property,
     command_native = command_native,
     command_native_async = command_native_async,
-    msg = {
-        info = noop,
-        warn = noop,
-        error = noop,
-    },
     osd_message = noop,
     get_property_osd = function()
         return ""
@@ -193,6 +187,7 @@ local mp_utils_stub = {
 }
 
 -- Register stubs before any videoclip module is required.
+mp_stub.msg = mp_msg_stub
 package.loaded["mp"] = mp_stub
 package.loaded["mp.msg"] = mp_msg_stub
 package.loaded["mp.utils"] = mp_utils_stub
