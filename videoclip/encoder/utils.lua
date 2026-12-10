@@ -128,42 +128,4 @@ function this.mk_out_path(clip_filename_noext, output_folder_path, file_extensio
     return utils.join_path(h.expand_path(output_folder_path), clip_filename_noext .. file_extension)
 end
 
-function this.run_tests()
-    --- Run unit tests for encoder utility functions.
-    h.assert_equals(this.toms(1), "1.000")
-    h.assert_equals(this.toms(1.23456), "1.235")
-
-    h.assert_equals(this.strip_url_suffix("file.txt?x=1"), "file.txt")
-    h.assert_equals(this.strip_url_suffix("file.txt#section"), "file.txt")
-    h.assert_equals(this.strip_url_suffix("file.txt?x=1#section"), "file.txt")
-
-    h.assert_equals(this.source_extension("file.txt?x=1", "mkv"), ".txt")
-    h.assert_equals(this.source_extension("file.txt#section", "mkv"), ".txt")
-    h.assert_equals(this.source_extension("file.txt?x=1#section", "mkv"), ".txt")
-    h.assert_equals(this.source_extension("file", "mkv"), ".mkv")
-
-    local audio_index = this.current_track_ff_index("audio")
-    local video_index = this.current_track_ff_index("video")
-
-    if not h.is_empty(audio_index) then
-        h.assert_equals(this.ffmpeg_stream_map("audio", "0:a:0?"), "0:" .. audio_index)
-    end
-    if not h.is_empty(video_index) then
-        h.assert_equals(this.ffmpeg_stream_map("video", "0:v:0"), "0:" .. video_index)
-    end
-
-    h.assert_equals(this.audio_codec_to_extension("aac"), ".m4a")
-    h.assert_equals(this.audio_codec_to_extension("opus"), ".opus")
-    h.assert_equals(this.audio_codec_to_extension("mp3"), ".mp3")
-    h.assert_equals(this.audio_codec_to_extension("vorbis"), ".ogg")
-    h.assert_equals(this.audio_codec_to_extension("ac3"), ".ac3")
-    h.assert_equals(this.audio_codec_to_extension("eac3"), ".eac3")
-    h.assert_equals(this.audio_codec_to_extension("flac"), ".flac")
-    h.assert_equals(this.audio_codec_to_extension("unknown"), ".mka")
-
-    h.assert_equals(this.result_to_str({ status = 0, stdout = "ok", stderr = "" }), "ok")
-    h.assert_equals(this.result_to_str({ status = 0, stdout = "", stderr = "err" }), "err")
-    h.assert_equals(this.result_to_str({ status = 1, stdout = "bad", stderr = "err" }), "")
-end
-
 return this
