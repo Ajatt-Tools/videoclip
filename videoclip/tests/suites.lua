@@ -1,6 +1,9 @@
--- Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
--- License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
--- https://github.com/Ajatt-Tools/mpvacious/blob/7b9ed6c4a80dcb3a8a58920b2194a9866461413a/mpvacious/tests/suites.lua
+--[[
+Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
+License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
+
+Test suites
+]]
 
 local modules = {
     "tests.test_helpers",
@@ -11,24 +14,38 @@ local modules = {
     "tests.test_encoder",
 }
 
---- Load suites only after the standalone stubs or the real player are ready.
-local function make_test_suite_runner()
+--- Load each registered suite for the standalone and mpv-backed runners.
+local function load_test_suites()
     local suites = {}
-    for _, name in ipairs(modules) do
-        suites[name] = require(name)
+    for _, module_name in ipairs(modules) do
+        local module = require(module_name)
+        suites[module_name] = { run_tests = module.run_tests }
     end
-    local runner = {}
+    return suites
+end
 
-    --- Run the same suites in the same order in every runtime.
-    function runner.run_tests()
-        for _, name in ipairs(modules) do
-            print(string.format("Running %s tests...", name))
-            suites[name].run_tests()
-            print(string.format("%s tests passed.", name))
+--- Create a runner using the shared ordered suite registry.
+local function make_test_suite_runner()
+    local suites = load_test_suites()
+    local self = {}
+
+    --- Return the loaded suites keyed by module name.
+    function self.suites()
+        return suites
+    end
+
+    --- Run every registered suite in its declared order.
+    function self.run_tests()
+        for _, module_name in ipairs(modules) do
+            print(string.format("Running %s tests...", module_name))
+            suites[module_name].run_tests()
+            print(string.format("%s tests passed.", module_name))
         end
     end
 
-    return runner
+    return self
 end
 
-return { new = make_test_suite_runner }
+return {
+    new = make_test_suite_runner,
+}

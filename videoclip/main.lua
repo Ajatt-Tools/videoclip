@@ -595,17 +595,17 @@ local function run_tests()
     require("tests.suites").new().run_tests()
 end
 
+--- Report both suite-loading errors and test failures through mpv's exit status.
 local function pcall_tests()
-    if os.getenv("VIDEOCLIP_TEST") == "TRUE" then
-        mp.msg.warn("RUNNING TESTS")
-        local success, err = pcall(run_tests)
-        if success then
-            mp.msg.warn("TESTS PASSED")
-        else
-            mp.msg.error("TESTS FAILED")
-            mp.msg.error(err)
-        end
-        mp.commandv("quit")
+    mp.msg.warn("RUNNING TESTS")
+    local success, err = pcall(run_tests)
+    if not success then
+        mp.msg.error("TESTS FAILED")
+        mp.msg.error(err)
+        mp.commandv("quit", "1")
+    else
+        mp.msg.warn("TESTS PASSED")
+        mp.commandv("quit", "0")
     end
 end
 
@@ -622,9 +622,13 @@ local main = (function()
             main_executed = true
         end
 
+        -- Requesting quit doesn't stop this callback. Skip normal playback setup in test mode.
+        if os.getenv("VIDEOCLIP_TEST") == "TRUE" then
+            pcall_tests()
+            return
+        end
         cfg_mgr.validate_config(config)
         encoder.init(config, main_menu.timings)
-        pcall_tests()
         mp.add_key_binding("c", "videoclip-menu-open", main_menu.open)
         mp.msg.warn("Press 'c' to open the videoclip menu.")
     end

@@ -1,3 +1,12 @@
+--[[
+Copyright: Ajatt-Tools and contributors; https://github.com/Ajatt-Tools
+License: GNU GPL, version 3 or later; http://www.gnu.org/licenses/gpl.html
+
+Standalone test setup for videoclip.
+Provides minimal stubs for the mp.* API so tests can run without mpv.
+]]
+
+-- Resolve the same modules mpv finds in its installed script directory.
 package.path = "videoclip/?.lua;" .. package.path
 
 local mp_properties = {
