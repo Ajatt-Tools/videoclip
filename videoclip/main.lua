@@ -500,8 +500,8 @@ local function run_tests()
     h.run_tests()
     cfg_mgr.run_tests()
     require('tests.test_encoder_utils').run_tests()
-    require('encoder.mpv').run_tests()
-    require('test_ffmpeg_encoder').run_tests()
+    require('tests.test_mpv_encoder').run_tests()
+    require('tests.test_ffmpeg_encoder').run_tests()
     make_encoder.run_tests()
 end
 
