@@ -211,6 +211,18 @@ lua tests/run.lua
 luajit tests/run.lua
 ```
 
+### Issues and pull requests
+
+Do not create issues or pull requests
+until you've discussed your intentions with us first in the
+[chat](https://ajatt.top/blog/join-our-community.html).
+
+You may open an issue after we've discussed it and agreed that it would be worth submitting one.
+
+Before starting a new PR,
+reach out in the chat and explain what you want to accomplish
+so you don't spend time writing code that won't be accepted.
+
 ## Custom upload commands
 
 Set `custom_upload_command` in the config to use another upload service, for example:
